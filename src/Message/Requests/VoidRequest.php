@@ -2,6 +2,7 @@
 
 namespace Omnipay\Stripe\Message\Requests;
 
+use Omnipay\Stripe\Message\PaymentIntentHelper;
 use Stripe\PaymentIntent;
 use Stripe\StripeObject;
 
@@ -37,12 +38,12 @@ class VoidRequest extends AbstractRequest
 
     private function refundCapturedPaymentIntent(PaymentIntent $paymentIntent): StripeObject
     {
-        $chargeId = \Omnipay\Stripe\Message\PaymentIntentHelper::chargeIdFromPaymentIntent($paymentIntent);
+        $chargeId = PaymentIntentHelper::chargeIdFromPaymentIntent($paymentIntent);
         if ($chargeId === null) {
             $paymentIntent = $this->getStripeClient()->paymentIntents->retrieve($paymentIntent->id, [
                 'expand' => ['latest_charge'],
             ]);
-            $chargeId = \Omnipay\Stripe\Message\PaymentIntentHelper::chargeIdFromPaymentIntent($paymentIntent);
+            $chargeId = PaymentIntentHelper::chargeIdFromPaymentIntent($paymentIntent);
         }
 
         return $this->getStripeClient()->refunds->create([

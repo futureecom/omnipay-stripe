@@ -5,6 +5,8 @@ namespace Omnipay\Stripe\Message\Requests;
 use Money\Money;
 use Omnipay\Common\Exception\InvalidRequestException;
 use Omnipay\Common\Message\AbstractRequest as OmnipayAbstractRequest;
+use Omnipay\Stripe\Message\PaymentIntentHelper;
+use Omnipay\Stripe\Message\Responses\Response;
 use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
 use Stripe\StripeObject;
@@ -21,6 +23,16 @@ abstract class AbstractRequest extends OmnipayAbstractRequest
     public function setApiKey(string $value): self
     {
         return $this->setParameter('apiKey', $value);
+    }
+
+    public function getPublishableKey(): string
+    {
+        return (string) ($this->getParameter('publishableKey') ?? '');
+    }
+
+    public function setPublishableKey(string $value): self
+    {
+        return $this->setParameter('publishableKey', $value);
     }
 
     public function getStripeVersion(): ?string
@@ -84,9 +96,9 @@ abstract class AbstractRequest extends OmnipayAbstractRequest
         try {
             $stripeObject = $this->sendStripeRequest();
 
-            return $this->response = new \Omnipay\Stripe\Message\Responses\Response($this, $stripeObject);
+            return $this->response = new Response($this, $stripeObject);
         } catch (ApiErrorException $exception) {
-            return $this->response = \Omnipay\Stripe\Message\Responses\Response::fromStripeException($this, $exception);
+            return $this->response = Response::fromStripeException($this, $exception);
         }
     }
 

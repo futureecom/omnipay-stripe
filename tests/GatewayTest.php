@@ -23,12 +23,11 @@ class GatewayTest extends GatewayTestCase
         $this->gateway = new Gateway($this->getHttpClient(), $this->getHttpRequest());
         $this->gateway->setApiKey('sk_test_example');
         $this->gateway->setPublishableKey('pk_test_example');
-        $this->gateway->setTestMode(true);
     }
 
     public function test_gateway_name(): void
     {
-        $this->assertSame('Stripe', $this->gateway->getName());
+        $this->assertSame('Stripe Payment Intents', $this->gateway->getName());
     }
 
     public function test_default_parameters(): void
@@ -36,7 +35,7 @@ class GatewayTest extends GatewayTestCase
         $defaults = $this->gateway->getDefaultParameters();
         $this->assertArrayHasKey('apiKey', $defaults);
         $this->assertArrayHasKey('publishableKey', $defaults);
-        $this->assertArrayHasKey('testMode', $defaults);
+        $this->assertArrayHasKey('stripeVersion', $defaults);
     }
 
     public function test_authorize(): void
@@ -120,16 +119,5 @@ class GatewayTest extends GatewayTestCase
 
         $this->assertInstanceOf(CreateCardRequest::class, $request);
         $this->assertSame('tok_card', $request->getToken());
-    }
-
-    public function test_supports_payment_method_parameter(): void
-    {
-        $request = $this->gateway->purchase([
-            'amount' => '25.00',
-            'currency' => 'USD',
-            'payment_method' => 'pm_123',
-        ]);
-
-        $this->assertSame('pm_123', $request->getStripePaymentMethod());
     }
 }

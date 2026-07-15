@@ -4,6 +4,7 @@ namespace Omnipay\Stripe\Message\Responses;
 
 use Omnipay\Common\Message\AbstractResponse;
 use Omnipay\Common\Message\RequestInterface;
+use Omnipay\Stripe\Message\PaymentIntentHelper;
 use Stripe\Exception\ApiErrorException;
 use Stripe\StripeObject;
 
@@ -84,7 +85,7 @@ class Response extends AbstractResponse
         }
 
         return match ($this->data['object'] ?? null) {
-            'payment_intent' => \Omnipay\Stripe\Message\PaymentIntentHelper::chargeIdFromPaymentIntent(
+            'payment_intent' => PaymentIntentHelper::chargeIdFromPaymentIntent(
                 \Stripe\PaymentIntent::constructFrom($this->data)
             ),
             'charge' => $this->data['id'] ?? null,

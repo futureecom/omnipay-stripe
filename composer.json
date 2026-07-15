@@ -1,23 +1,25 @@
 {
     "name": "futureecom/omnipay-stripe",
-    "description": "Stripe driver for the Omnipay payment processing library.",
+    "description": "Stripe Payment Intents driver for the Omnipay payment processing library.",
     "keywords": [
         "gateway",
         "merchant",
         "omnipay",
         "pay",
         "payment",
-        "stripe"
+        "stripe",
+        "payment-intents"
     ],
     "type": "library",
     "homepage": "https://www.futureecom.com",
-    "version": "1.0.0",
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "lint": "find src tests -name '*.php' -print0 | xargs -0 -n1 php -l"
     },
     "require": {
         "php": "^8.3",
         "ext-json": "*",
+        "moneyphp/money": "^3.2",
         "omnipay/common": "^3.0",
         "stripe/stripe-php": "^16.0"
     },
