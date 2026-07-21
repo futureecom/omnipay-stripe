@@ -19,10 +19,13 @@ class CaptureRequest extends AbstractRequest
             if ($this->getAmountInteger()) {
                 $params['amount_to_capture'] = $this->getAmountInteger();
             }
+            $params['expand'] = ['latest_charge'];
 
-            return $this->getStripeClient()->paymentIntents->capture($paymentIntentId, $params, [
-                'expand' => ['latest_charge'],
-            ]);
+            return $this->getStripeClient()->paymentIntents->capture(
+                $paymentIntentId,
+                $params,
+                $this->requestOptions()
+            );
         }
 
         if (!str_starts_with($reference, 'ch_')) {
@@ -34,6 +37,6 @@ class CaptureRequest extends AbstractRequest
             $params['amount'] = $this->getAmountInteger();
         }
 
-        return $this->getStripeClient()->charges->capture($reference, $params);
+        return $this->getStripeClient()->charges->capture($reference, $params, $this->requestOptions());
     }
 }

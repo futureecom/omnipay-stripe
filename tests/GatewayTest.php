@@ -5,6 +5,7 @@ namespace Tests;
 use Omnipay\Stripe\Gateway;
 use Omnipay\Stripe\Message\Requests\AuthorizeRequest;
 use Omnipay\Stripe\Message\Requests\CaptureRequest;
+use Omnipay\Stripe\Message\Requests\CompleteAuthorizeRequest;
 use Omnipay\Stripe\Message\Requests\CompletePurchaseRequest;
 use Omnipay\Stripe\Message\Requests\CreateCardRequest;
 use Omnipay\Stripe\Message\Requests\PurchaseRequest;
@@ -74,6 +75,16 @@ class GatewayTest extends GatewayTestCase
         ]);
 
         $this->assertInstanceOf(CaptureRequest::class, $request);
+        $this->assertSame('pi_123', $request->getTransactionReference());
+    }
+
+    public function test_complete_authorize(): void
+    {
+        $request = $this->gateway->completeAuthorize([
+            'transactionReference' => 'pi_123',
+        ]);
+
+        $this->assertInstanceOf(CompleteAuthorizeRequest::class, $request);
         $this->assertSame('pi_123', $request->getTransactionReference());
     }
 

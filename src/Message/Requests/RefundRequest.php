@@ -15,6 +15,6 @@ class RefundRequest extends AbstractRequest
         return $this->getStripeClient()->refunds->create([
             'charge' => $chargeId,
             'amount' => $this->getAmountInteger(),
-        ]);
+        ], $this->requestOptions());
     }
 }

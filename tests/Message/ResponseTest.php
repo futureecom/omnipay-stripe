@@ -55,6 +55,36 @@ class ResponseTest extends TestCase
         $this->assertSame('ch_auth', PaymentIntentHelper::chargeIdFromPaymentIntent($paymentIntent));
     }
 
+    public function test_it_exposes_only_explicit_payment_intent_action_fields(): void
+    {
+        $response = new Response($this->makeRequest(), [
+            'object' => 'payment_intent',
+            'id' => 'pi_action',
+            'status' => 'requires_action',
+            'client_secret' => 'pi_action_secret_value',
+            'next_action' => ['type' => 'use_stripe_sdk'],
+        ]);
+
+        $this->assertFalse($response->isSuccessful());
+        $this->assertTrue($response->isRedirect());
+        $this->assertSame('pi_action', $response->getPaymentIntentReference());
+        $this->assertSame('pi_action_secret_value', $response->getClientSecret());
+        $this->assertSame('requires_action', $response->getStripeStatus());
+        $this->assertSame('use_stripe_sdk', $response->getNextActionType());
+    }
+
+    public function test_it_does_not_treat_a_canceled_intent_as_successful(): void
+    {
+        $response = new Response($this->makeRequest(), [
+            'object' => 'payment_intent',
+            'id' => 'pi_canceled',
+            'status' => 'canceled',
+        ]);
+
+        $this->assertFalse($response->isSuccessful());
+        $this->assertFalse($response->isRedirect());
+    }
+
     private function makeRequest(): PurchaseRequest
     {
         return new PurchaseRequest(new Client(), new HttpRequest());

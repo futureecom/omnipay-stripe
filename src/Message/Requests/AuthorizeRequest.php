@@ -10,8 +10,8 @@ class AuthorizeRequest extends AbstractRequest
     {
         $params = $this->paymentIntentParams('manual');
 
-        return $this->getStripeClient()->paymentIntents->create($params, [
-            'expand' => ['latest_charge'],
-        ]);
+        $params['expand'] = ['latest_charge'];
+
+        return $this->getStripeClient()->paymentIntents->create($params, $this->requestOptions());
     }
 }

@@ -8,8 +8,8 @@ class PurchaseRequest extends AuthorizeRequest
     {
         $params = $this->paymentIntentParams('automatic');
 
-        return $this->getStripeClient()->paymentIntents->create($params, [
-            'expand' => ['latest_charge'],
-        ]);
+        $params['expand'] = ['latest_charge'];
+
+        return $this->getStripeClient()->paymentIntents->create($params, $this->requestOptions());
     }
 }

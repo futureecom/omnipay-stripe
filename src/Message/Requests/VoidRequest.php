@@ -19,9 +19,11 @@ class VoidRequest extends AbstractRequest
             $paymentIntent = $this->getStripeClient()->paymentIntents->retrieve($paymentIntentId);
 
             if ($paymentIntent->status === 'requires_capture') {
-                return $this->getStripeClient()->paymentIntents->cancel($paymentIntentId, [], [
-                    'expand' => ['latest_charge'],
-                ]);
+                return $this->getStripeClient()->paymentIntents->cancel(
+                    $paymentIntentId,
+                    ['expand' => ['latest_charge']],
+                    $this->requestOptions()
+                );
             }
 
             if ($paymentIntent->status === 'succeeded') {
@@ -33,7 +35,7 @@ class VoidRequest extends AbstractRequest
 
         return $this->getStripeClient()->refunds->create([
             'charge' => $this->resolveChargeId($reference),
-        ]);
+        ], $this->requestOptions());
     }
 
     private function refundCapturedPaymentIntent(PaymentIntent $paymentIntent): StripeObject
@@ -48,6 +50,6 @@ class VoidRequest extends AbstractRequest
 
         return $this->getStripeClient()->refunds->create([
             'charge' => $chargeId,
-        ]);
+        ], $this->requestOptions());
     }
 }

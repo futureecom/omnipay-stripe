@@ -5,6 +5,7 @@ namespace Omnipay\Stripe;
 use Omnipay\Common\AbstractGateway;
 use Omnipay\Stripe\Message\Requests\AuthorizeRequest;
 use Omnipay\Stripe\Message\Requests\CaptureRequest;
+use Omnipay\Stripe\Message\Requests\CompleteAuthorizeRequest;
 use Omnipay\Stripe\Message\Requests\CompletePurchaseRequest;
 use Omnipay\Stripe\Message\Requests\CreateCardRequest;
 use Omnipay\Stripe\Message\Requests\PurchaseRequest;
@@ -65,6 +66,11 @@ class Gateway extends AbstractGateway
     public function capture(array $parameters = []): CaptureRequest
     {
         return $this->createRequest(CaptureRequest::class, $parameters);
+    }
+
+    public function completeAuthorize(array $parameters = []): CompleteAuthorizeRequest
+    {
+        return $this->createRequest(CompleteAuthorizeRequest::class, $parameters);
     }
 
     public function purchase(array $parameters = []): PurchaseRequest

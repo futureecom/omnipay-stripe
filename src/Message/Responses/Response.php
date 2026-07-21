@@ -46,7 +46,7 @@ class Response extends AbstractResponse
         $object = $this->data['object'] ?? null;
 
         return match ($object) {
-            'payment_intent' => in_array($this->data['status'] ?? '', ['succeeded', 'requires_capture', 'canceled'], true),
+            'payment_intent' => in_array($this->data['status'] ?? '', ['succeeded', 'requires_capture'], true),
             'charge' => ($this->data['paid'] ?? false) === true,
             'refund' => ($this->data['status'] ?? '') === 'succeeded',
             'customer' => isset($this->data['id']),
@@ -92,6 +92,32 @@ class Response extends AbstractResponse
             'refund' => $this->data['charge'] ?? null,
             default => $this->data['id'] ?? null,
         };
+    }
+
+    public function getPaymentIntentReference(): ?string
+    {
+        return ($this->data['object'] ?? null) === 'payment_intent'
+            ? ($this->data['id'] ?? null)
+            : null;
+    }
+
+    public function getClientSecret(): ?string
+    {
+        return ($this->data['object'] ?? null) === 'payment_intent'
+            ? ($this->data['client_secret'] ?? null)
+            : null;
+    }
+
+    public function getStripeStatus(): ?string
+    {
+        return is_string($this->data['status'] ?? null) ? $this->data['status'] : null;
+    }
+
+    public function getNextActionType(): ?string
+    {
+        return is_string($this->data['next_action']['type'] ?? null)
+            ? $this->data['next_action']['type']
+            : null;
     }
 
     public function getCardReference(): ?string

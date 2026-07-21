@@ -66,6 +66,40 @@ abstract class AbstractRequest extends OmnipayAbstractRequest
         return $this->setParameter('source', $value);
     }
 
+    public function getConfirmationToken(): ?string
+    {
+        $value = $this->getParameter('confirmationToken') ?? $this->getParameter('confirmation_token');
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function setConfirmationToken(?string $value): self
+    {
+        return $this->setParameter('confirmationToken', $value);
+    }
+
+    public function setConfirmation_token(?string $value): self
+    {
+        return $this->setConfirmationToken($value);
+    }
+
+    public function getIdempotencyKey(): ?string
+    {
+        $value = $this->getParameter('idempotencyKey') ?? $this->getParameter('idempotency_key');
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function setIdempotencyKey(?string $value): self
+    {
+        return $this->setParameter('idempotencyKey', $value);
+    }
+
+    public function setIdempotency_key(?string $value): self
+    {
+        return $this->setIdempotencyKey($value);
+    }
+
     public function getCustomerReference(): ?string
     {
         return $this->getParameter('customerReference');
@@ -139,10 +173,8 @@ abstract class AbstractRequest extends OmnipayAbstractRequest
             'currency' => strtolower((string) $this->getCurrency()),
             'capture_method' => $captureMethod,
             'confirm' => true,
-            'automatic_payment_methods' => [
-                'enabled' => true,
-                'allow_redirects' => 'never',
-            ],
+            'payment_method_types' => ['card'],
+            'use_stripe_sdk' => true,
         ];
 
         if ($this->getDescription()) {
@@ -159,12 +191,15 @@ abstract class AbstractRequest extends OmnipayAbstractRequest
             ]);
         }
 
-        $paymentMethodId = $this->resolvePaymentMethodId();
-        if ($paymentMethodId === null) {
-            $this->validate('source');
+        if ($confirmationToken = $this->getConfirmationToken()) {
+            $params['confirmation_token'] = $confirmationToken;
         } else {
-            unset($params['automatic_payment_methods']);
-            $params['payment_method'] = $paymentMethodId;
+            $paymentMethodId = $this->resolvePaymentMethodId();
+            if ($paymentMethodId === null) {
+                $this->validate('source');
+            } else {
+                $params['payment_method'] = $paymentMethodId;
+            }
         }
 
         if ($this->getCustomerReference()) {
@@ -242,5 +277,15 @@ abstract class AbstractRequest extends OmnipayAbstractRequest
         }
 
         return null;
+    }
+
+    /**
+     * @return array{idempotency_key?: string}
+     */
+    protected function requestOptions(): array
+    {
+        $key = $this->getIdempotencyKey();
+
+        return $key === null ? [] : ['idempotency_key' => $key];
     }
 }
